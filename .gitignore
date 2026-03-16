@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.mp3
+audio/
+transcripts/
+*.md
+!README.md
