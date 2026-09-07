@@ -94,7 +94,8 @@ OUTRO_MARKERS = [
     "oh, look. it's me again",
 ]
 
-PARA_GAP = 1.5
+PARA_GAP = 0.8
+MAX_PARA_WORDS = 150
 
 
 def is_ad_segment(text):
@@ -143,7 +144,9 @@ def segments_to_paragraphs(segments):
                 paragraphs.append(" ".join(current))
                 current = []
             continue
-        if current and seg["start"] - prev_end > PARA_GAP:
+        word_count = sum(len(s.split()) for s in current)
+        gap = seg["start"] - prev_end if current else 0
+        if current and (gap > PARA_GAP or word_count >= MAX_PARA_WORDS):
             paragraphs.append(" ".join(current))
             current = []
         current.append(seg["text"].strip())
@@ -195,6 +198,7 @@ def combine(transcript_paths, episodes):
 
 
 def main():
+    global FEED_URL
     parser = argparse.ArgumentParser(description="Download and transcribe podcast episodes from any RSS feed")
     parser.add_argument("--feed", default=FEED_URL, help="RSS feed URL (or set PODCAST_FEED_URL env var)")
     parser.add_argument("--limit", type=int, default=3, help="Number of episodes to process (default: 3)")
@@ -204,9 +208,8 @@ def main():
     os.makedirs(AUDIO_DIR, exist_ok=True)
     os.makedirs(TRANSCRIPT_DIR, exist_ok=True)
 
-    global FEED_URL
     FEED_URL = args.feed
-    print(f"Fetching RSS feed...")
+    print("Fetching RSS feed...")
     episodes = get_episodes(args.limit)
     print(f"Found {len(episodes)} episodes to process\n")
 
